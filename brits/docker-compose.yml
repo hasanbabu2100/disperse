@@ -1,0 +1,110 @@
+version: '3.9'
+
+services:
+  # ─── PostgreSQL (ACID-compliant database) ─────────────────────────────────
+  db:
+    image: postgres:15-alpine
+    container_name: brits_db
+    environment:
+      POSTGRES_DB: brits_db
+      POSTGRES_USER: brits_user
+      POSTGRES_PASSWORD: brits_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/01_init.sql
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U brits_user -d brits_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ─── Redis (Cache + Celery Broker) ────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: brits_redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      retries: 5
+
+  # ─── Django Backend API ───────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: brits_backend
+    env_file:
+      - ./backend/.env
+    environment:
+      DB_HOST: db
+      REDIS_URL: redis://redis:6379/0
+    volumes:
+      - ./backend:/app
+      - static_files:/app/staticfiles
+      - media_files:/app/media
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: >
+      sh -c "
+        python manage.py migrate &&
+        python manage.py collectstatic --no-input &&
+        python manage.py loaddata fixtures/initial_data.json --ignorenonexistent || true &&
+        gunicorn brits.wsgi:application --bind 0.0.0.0:8000 --workers 4 --timeout 120
+      "
+
+  # ─── Celery Worker (Async tasks) ──────────────────────────────────────────
+  celery:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: brits_celery
+    env_file:
+      - ./backend/.env
+    environment:
+      DB_HOST: db
+      REDIS_URL: redis://redis:6379/0
+    volumes:
+      - ./backend:/app
+    depends_on:
+      - backend
+    command: celery -A brits worker -l info -c 4
+
+  # ─── React Frontend ───────────────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: brits_frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+  # ─── Nginx Reverse Proxy ──────────────────────────────────────────────────
+  nginx:
+    image: nginx:alpine
+    container_name: brits_nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - static_files:/var/www/static:ro
+      - media_files:/var/www/media:ro
+    depends_on:
+      - backend
+      - frontend
+
+volumes:
+  postgres_data:
+  static_files:
+  media_files:
