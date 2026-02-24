@@ -1,0 +1,111 @@
+[
+  {
+    "model": "accounts.role",
+    "pk": "11111111-1111-1111-1111-000000000001",
+    "fields": {
+      "name": "Central Administrator",
+      "code": "central_admin",
+      "portal": "central_admin",
+      "description": "Full system access",
+      "is_active": true,
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "accounts.role",
+    "pk": "11111111-1111-1111-1111-000000000002",
+    "fields": {
+      "name": "TTE Officer",
+      "code": "tte_officer",
+      "portal": "tte",
+      "description": "Traveling Ticket Examiner - verify tickets on trains",
+      "is_active": true,
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "accounts.role",
+    "pk": "11111111-1111-1111-1111-000000000003",
+    "fields": {
+      "name": "Station Counter Staff",
+      "code": "counter_staff",
+      "portal": "station_counter",
+      "description": "Issue and manage tickets at station counters",
+      "is_active": true,
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "accounts.role",
+    "pk": "11111111-1111-1111-1111-000000000004",
+    "fields": {
+      "name": "Station Administrator",
+      "code": "station_admin",
+      "portal": "station_admin",
+      "description": "Manage station operations, staff, and reports",
+      "is_active": true,
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "accounts.role",
+    "pk": "11111111-1111-1111-1111-000000000005",
+    "fields": {
+      "name": "Authorized Agent",
+      "code": "agent",
+      "portal": "agent",
+      "description": "Third-party ticket agents",
+      "is_active": true,
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "tickets.cancellationpolicy",
+    "pk": "22222222-2222-2222-2222-000000000001",
+    "fields": {
+      "hours_before_departure": 48,
+      "refund_percent": "100.00",
+      "description": "100% refund if cancelled 48+ hours before departure",
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "tickets.cancellationpolicy",
+    "pk": "22222222-2222-2222-2222-000000000002",
+    "fields": {
+      "hours_before_departure": 24,
+      "refund_percent": "75.00",
+      "description": "75% refund if cancelled 24-48 hours before departure",
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "tickets.cancellationpolicy",
+    "pk": "22222222-2222-2222-2222-000000000003",
+    "fields": {
+      "hours_before_departure": 4,
+      "refund_percent": "50.00",
+      "description": "50% refund if cancelled 4-24 hours before departure",
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "tickets.cancellationpolicy",
+    "pk": "22222222-2222-2222-2222-000000000004",
+    "fields": {
+      "hours_before_departure": 0,
+      "refund_percent": "0.00",
+      "description": "No refund within 4 hours of departure",
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  }
+]
